@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Costos - Bolivia</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        /* ================= VARIABLES DE TEMA DINÁMICO ================= */
+        :root {
+            /* Tema por defecto (Vinos) */
+            --bg-body: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-header: linear-gradient(135deg, #8B0000 0%, #A52A2A 100%);
+            --color-primary: #8B0000;
+            --color-primary-hover: #660000;
+            --shadow-color: rgba(139, 0, 0, 0.2);
+        }
+
+        body.theme-coffee {
+            /* Tema Café */
+            --bg-body: linear-gradient(135deg, #D4A373 0%, #A0693B 100%);
+            --bg-header: linear-gradient(135deg, #3E2723 0%, #5D4037 100%);
+            --color-primary: #4E342E;
+            --color-primary-hover: #3E2723;
+            --shadow-color: rgba(78, 52, 46, 0.2);
+        }
+
+        /* ================= ESTILOS GENERALES ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-body);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.5s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            margin: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ================= LOGIN ================= */
+        .login-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px) saturate(120%);
+            -webkit-backdrop-filter: blur(16px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 45px 35px;
+            border-radius: 24px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            color: white;
+        }
+
+        .login-box h2 {
+            color: white;
+            margin-bottom: 25px;
+            font-size: 2.2em;
+            font-weight: 700;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .login-box input::placeholder {
+            color: #777;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #fff;
+            background: #fff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            transform: translateY(-1px);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: #ffffff;
+            color: #1e1e24;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .login-btn:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            background: rgba(255, 77, 77, 0.15);
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 18px;
+            font-weight: 600;
+            display: none;
+            font-size: 0.95em;
+        }
+
+        /* ================= HEADER ================= */
+        .header {
+            background: var(--bg-header);
+            color: white;
+            padding: 35px 30px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.5s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            line-height: 1.2;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            font-weight: 400;
+            opacity: 0.95;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-logout {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-logout:active {
+            transform: translateY(0);
+        }
+
+        /* ================= MENÚ PRINCIPAL ================= */
+        .menu-view {
+            padding: 40px;
+        }
+
+        .add-item-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            border: 1px solid #eef2f5;
+            border-left: 6px solid #28a745;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.90em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            padding: 12px 16px;
+            border: 2px solid #eef2f5;
+            background: #fdfdfd;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: #fff;
+            box-shadow: 0 0 10px var(--shadow-color);
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 1em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 10px 18px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .item-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2f5;
+            border-top: 6px solid var(--color-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .item-card h3 {
+            color: var(--color-primary);
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .item-card p {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+            line-height: 1.4;
+        }
+
+        .item-card p strong {
+            color: #333;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eef2f5;
+            gap: 10px;
+        }
+
+        .card-actions .btn {
+            flex: 1;
+        }
+
+        /* ================= CALCULADORA ================= */
+        .back-btn-container {
+            padding: 30px 40px 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #fdfdfd;
+            border-bottom: 4px solid var(--color-primary);
+            border-top: 1px solid #eef2f5;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #eef2f5;
+            border-left: 5px solid var(--color-primary);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-item label {
+            display: block;
+            font-weight: 600;
+            color: #777;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .info-item span {
+            display: block;
+            font-size: 1.25em;
+            color: #222;
+            font-weight: 700;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--color-primary);
+        }
+
+        .calculator-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 35px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #eef2f5;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        .calculator-table thead {
+            background: var(--bg-header);
+            color: white;
+        }
+
+        .calculator-table th {
+            padding: 20px 15px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border: none;
+        }
+
+        .calculator-table td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #eef2f5;
+            text-align: center;
+            font-size: 1em;
+            color: #333;
+            background-color: #ffffff;
+        }
+
+        .calculator-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .calculator-table input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #eef2f5;
+            background: #fafafa;
+            border-radius: 8px;
+            text-align: right;
+            font-size: 1em;
+            font-family: inherit;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .calculator-table input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: #ffffff;
+            box-shadow: 0 0 8px var(--shadow-color);
+        }
+
+        .result-cell {
+            background-color: #fffbef !important;
+            font-weight: 700;
+            color: #856404;
+        }
+
+        .total-row {
+            background-color: #eafaf1 !important;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .total-row td {
+            border-top: 2px solid #28a745;
+            border-bottom: 2px solid #28a745;
+            color: #155724;
+            background-color: #eafaf1 !important;
+        }
+
+        .highlight-mu {
+            background-color: #edf5ff !important;
+            color: #004085;
+        }
+
+        .highlight-mu td {
+            background-color: #edf5ff !important;
+            color: #004085;
+        }
+
+        .final-price {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            font-size: 1.4em;
+            font-weight: 700;
+            padding: 24px;
+            border-radius: 14px;
+            text-align: center;
+            margin-top: 25px;
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #777;
+            font-size: 1.25em;
+            font-weight: 500;
+            grid-column: 1 / -1;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            border: 1px solid #eef2f5;
+            position: relative;
+        }
+
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* ================= DISEÑO RESPONSIVO (PANTALLAS MEDIANAS Y TABLETS) ================= */
+        @media (max-width: 1024px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .menu-view,
+            .main-content {
+                padding: 30px 20px;
+            }
+
+            .add-item-card {
+                padding: 25px;
+                gap: 15px;
+            }
+
+            .back-btn-container {
+                padding: 20px 20px 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            /* Header */
+            .header {
+                padding: 30px 20px 25px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+                padding-top: 40px;
+                /* Dejar espacio para el botón de logout absolute superior */
+            }
+
+            .btn-logout {
+                top: 15px;
+                right: 15px;
+                padding: 8px 14px;
+                font-size: 0.85em;
+            }
+
+            /* Formulario agregar producto */
+            .add-item-card {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 20px;
+                gap: 15px;
+            }
+
+            .form-group {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 14px;
+                text-align: center;
+                justify-content: center;
+            }
+
+            /* Calculadora Info */
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 20px;
+                gap: 12px;
+            }
+
+            .info-item {
+                padding: 12px;
+            }
+
+            .info-item span {
+                font-size: 1.05em;
+            }
+
+            /* Tabla de Costos en móvil */
+            .calculator-table th {
+                padding: 14px 10px;
+                font-size: 0.8em;
+                letter-spacing: 0.3px;
+            }
+
+            .calculator-table td {
+                padding: 12px 10px;
+                font-size: 0.9em;
+            }
+
+            .calculator-table input {
+                padding: 8px 10px;
+                font-size: 0.95em;
+            }
+
+            .calculator-table input[style*="width: 70%"] {
+                width: 100% !important;
+            }
+        }
+
+        /* ================= DISEÑO RESPONSIVO (DISPOSITIVOS MÓVILES CELULARES) ================= */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 14px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            }
+
+            .header {
+                padding: 25px 15px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+                padding-top: 45px;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .btn-logout {
+                top: 12px;
+                right: 12px;
+                padding: 6px 12px;
+                font-size: 0.8em;
+            }
+
+            .menu-view,
+            .main-content {
+                padding: 20px 12px;
+            }
+
+            .back-btn-container {
+                padding: 15px 12px 0;
+            }
+
+            .section-title {
+                font-size: 1.4em;
+                margin-bottom: 20px;
+                padding-bottom: 8px;
+            }
+
+            /* Catálogo */
+            .item-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .item-card {
+                padding: 20px;
+                border-radius: 12px;
+            }
+
+            /* Panel Info */
+            .info-grid {
+                grid-template-columns: 1fr;
+                padding: 15px;
+                gap: 10px;
+            }
+
+            .info-item {
+                border-left: none;
+                border-top: 4px solid var(--color-primary);
+                padding: 10px;
+            }
+
+            /* Tabla de Costos en Celulares Extremos */
+            .calculator-table th {
+                padding: 12px 6px;
+                font-size: 0.72em;
+            }
+
+            .calculator-table td {
+                padding: 10px 6px;
+                font-size: 0.82em;
+            }
+
+            .calculator-table input {
+                padding: 6px 8px;
+                font-size: 0.85em;
+            }
+
+            /* Login */
+            .login-box {
+                padding: 30px 20px;
+                border-radius: 18px;
+            }
+
+            .login-box h2 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+
+            .login-box input {
+                padding: 14px 16px;
+                font-size: 1em;
+            }
+
+            .login-btn {
+                padding: 14px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= VISTA 1: INICIO DE SESIÓN ================= -->
+    <div id="loginSection" class="login-view">
+        <div class="login-box">
+            <h2> Inicio de Sesión</h2>
+
+            <!-- Permite solo caracteres de números, y no permite pegar texto inválido -->
+            <input type="text" id="loginUser" placeholder="Usuario">
+            <input type="password" id="loginPass" placeholder="Contraseña (solo números)" inputmode="numeric"
+                pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            <button class="login-btn" onclick="verificarLogin()">Ingresar</button>
+            <p id="loginError" class="error-msg">Usuario o contraseña incorrectos</p>
+        </div>
+    </div>
+
+    <!-- ================= VISTA 2: APLICACIÓN PRINCIPAL ================= -->
+    <div id="appSection" class="container hidden">
+
+        <!-- Header Dinámico -->
+        <div class="header">
+            <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+            <h1 id="appTitle">Cargando...</h1>
+            <p id="appSubtitle"></p>
+        </div>
+
+        <!-- ================= SUB-VISTA: MENÚ ================= -->
+        <div id="menuView" class="menu-view">
+
+            <div class="add-item-card">
+                <div class="form-group">
+                    <label>Nombre del Producto</label>
+                    <input type="text" id="newItemName" placeholder="...">
+                </div>
+                <div class="form-group">
+                    <label>Número de Lote</label>
+                    <input type="text" id="newItemLote" placeholder="Ej: 1026">
+                </div>
+                <div class="form-group">
+                    <label>Año de Producción</label>
+                    <input type="number" id="newItemYear" placeholder="Ej: 2024">
+                </div>
+                <button class="btn btn-success" onclick="addItem()"> + Agregar al Catálogo</button>
+            </div>
+
+            <h2 class="section-title" id="catalogTitle">Mi Catálogo</h2>
+
+            <!-- Cuadrícula -->
+            <div class="item-grid" id="itemGrid"></div>
+        </div>
+
+
+        <!-- ================= SUB-VISTA: CALCULADORA ================= -->
+        <div id="calculatorView" class="hidden">
+            <div class="back-btn-container">
+                <button class="btn btn-back" onclick="showMenu()"> Volver al Catálogo</button>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item"><label>Producto</label><span id="infoName">-</span></div>
+                <div class="info-item"><label>Lote</label><span id="infoLote">-</span></div>
+                <div class="info-item"><label>Año</label><span id="infoYear">-</span></div>
+                <div class="info-item"><label>Moneda</label><span>Bs. (BOB)</span></div>
+            </div>
+
+            <div class="main-content">
+                <h2 class="section-title">Cálculo de Costos de Producción</h2>
+                <div class="table-responsive">
+                    <table class="calculator-table">
+                        <thead>
+                            <tr>
+                                <th>Concepto</th>
+                                <th>Materiales<br />(Bs.)</th>
+                                <th>Mano de Obra<br />(Bs.)</th>
+                                <th>Gastos Indirectos<br />(Bs.)</th>
+                                <th>Costo Total<br />(Bs.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Costos anteriores (etapa agrícola) -->
+                            <tr style="background-color: #fff8e1;">
+                                <td><strong>Costos anteriores</strong></td>
+                                <td><input type="text" inputmode="decimal" id="mat6" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td><input type="text" inputmode="decimal" id="mo6" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)">
+                                </td>
+                                <td><input type="text" inputmode="decimal" id="gif6" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td class="result-cell" id="ctp6">0.00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Materia Prima</strong></td>
+                                <td><input type="text" inputmode="decimal" id="mat1" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td><input type="text" inputmode="decimal" id="mo1" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)">
+                                </td>
+                                <td><input type="text" inputmode="decimal" id="gif1" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td class="result-cell" id="ctp1">0.00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Materiales directos</strong></td>
+                                <td><input type="text" inputmode="decimal" id="mat2" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td><input type="text" inputmode="decimal" id="mo2" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)">
+                                </td>
+                                <td><input type="text" inputmode="decimal" id="gif2" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td class="result-cell" id="ctp2">0.00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Envases/Etiquetas</strong></td>
+                                <td><input type="text" inputmode="decimal" id="mat3" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td><input type="text" inputmode="decimal" id="mo3" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)">
+                                </td>
+                                <td><input type="text" inputmode="decimal" id="gif3" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td class="result-cell" id="ctp3">0.00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sueldos y Salarios</strong></td>
+                                <td><input type="text" inputmode="decimal" id="mat5" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td><input type="text" inputmode="decimal" id="mo5" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)">
+                                </td>
+                                <td><input type="text" inputmode="decimal" id="gif5" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td class="result-cell" id="ctp5">0.00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Otros</strong></td>
+                                <td><input type="text" inputmode="decimal" id="mat4" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td><input type="text" inputmode="decimal" id="mo4" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)">
+                                </td>
+                                <td><input type="text" inputmode="decimal" id="gif4" placeholder="0.00"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)"></td>
+                                <td class="result-cell" id="ctp4">0.00</td>
+                            </tr>
+
+                            <tr style="background-color: #e9ecef;">
+                                <td><strong>SUBTOTALES</strong></td>
+                                <td><strong id="totalMat">0.00</strong></td>
+                                <td><strong id="totalMO">0.00</strong></td>
+                                <td><strong id="totalGIF">0.00</strong></td>
+                                <td><strong id="subtotalCTP">0.00</strong></td>
+                            </tr>
+
+                            <tr class="total-row">
+                                <td colspan="4"><strong>COSTO TOTAL DE PRODUCCIÓN</strong></td>
+                                <td id="costoTotalProduccion">0.00</td>
+                            </tr>
+
+                            <tr class="highlight-mu">
+                                <!-- Input para ingresar el margen de utilidad manualmente -->
+                                <td colspan="4"><strong>MU = MARGEN DE UTILIDAD (%)</strong></td>
+                                <td><input type="text" inputmode="decimal" id="margenUtilidad" placeholder="0" value="30"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)" style="width: 70%;"></td>
+                            </tr>
+
+                            <!-- Precio de Venta Sin Factura = Costo + Utilidad -->
+                            <tr class="total-row" style="background-color: #ffe8a1;">
+                                <td colspan="4"><strong>INGRESO TOTAL NETO</strong></td>
+                                <td id="precioVentaSinFactura">0.00</td>
+                            </tr>
+
+                            <!-- Precio Venta Total con Factura (+14.94% de IVA) -->
+                            <tr class="highlight-mu" style="background-color: #d1ecf1 !important; color: #660e34;">
+                                <td colspan="4"><strong>INGRESO TOTAL FACTURADO (+IVA 14.94%)</strong></td>
+                                <td id="precioVentaTotalFacturado">0.00</td>
+                            </tr>
+
+                            <!-- Cantidad Producida -->
+                            <tr class="highlight-mu" style="background-color: #f8d7da !important; color: #721c24;">
+                                <td colspan="4"><strong>CANTIDAD PRODUCIDA (unidades)</strong></td>
+                                <td><input type="text" inputmode="decimal" id="cantidadProducida" placeholder="1" value="1"
+                                        oninput="soloNumeros(this); calcular()" onpaste="pegarSoloNumeros(event, this)" onkeydown="teclaSoloNumeros(event)" style="width: 70%;"></td>
+                            </tr>
+
+                            <!-- Precio unitario facturado -->
+                            <tr class="total-row" style="background-color: #c3e6cb !important;">
+                                <td colspan="4"><strong>PRECIO UNITARIO FACTURADO</strong></td>
+                                <td id="precioUnitarioFacturado">0.00</td>
+                            </tr>
+
+                            <!-- Precio unitario sin factura -->
+                            <tr class="total-row">
+                                <!-- El precio sin factura dividido por la cantidad producida -->
+                                <td colspan="4"><strong>PRECIO UNITARIO SIN FACTURA</strong></td>
+                                <td id="precioUnitarioSinFactura">0.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LÓGICA CON BACKEND -->
+    <script>
+        const API_BASE = '';  // Mismo origen (Flask sirve todo)
+
+        let currentMode = '';
+        let currentItemId = null;
+        let productosCache = [];
+
+        const inputIds = ['mat6', 'mo6', 'gif6', 'mat1', 'mat2', 'mat3', 'mat4', 'mat5', 'mo1', 'mo2', 'mo3', 'mo4', 'mo5', 'gif1', 'gif2', 'gif3', 'gif4', 'gif5', 'margenUtilidad'];
+
+        // =================== VALIDACIÓN: SOLO NÚMEROS ===================
+        /**
+         * Filtra el valor de un input para permitir únicamente números y un punto decimal.
+         * Elimina letras, símbolos, espacios y múltiples puntos decimales.
+         */
+        function soloNumeros(input) {
+            let valor = input.value;
+            // Permitir solo dígitos y como máximo un punto decimal
+            valor = valor.replace(/[^0-9.]/g, '');
+            // Evitar múltiples puntos decimales: solo el primero
+            const partes = valor.split('.');
+            if (partes.length > 2) {
+                valor = partes[0] + '.' + partes.slice(1).join('');
+            }
+            // Evitar que empiece con más de un cero seguido sin punto
+            if (valor.length > 1 && valor[0] === '0' && valor[1] !== '.') {
+                valor = valor.substring(1);
+            }
+            input.value = valor;
+        }
+
+        /**
+         * Bloquea teclas que no sean dígitos, punto decimal, o teclas de control
+         * (Retroceso, Suprimir, Tab, Flechas, etc.).
+         */
+        function teclaSoloNumeros(event) {
+            const tecla = event.key;
+            const permitidas = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight',
+                                'ArrowUp', 'ArrowDown', 'Home', 'End'];
+            // Permitir teclas de control
+            if (permitidas.includes(tecla)) return;
+            // Permitir Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X (el paste se filtra aparte)
+            if (event.ctrlKey && ['a', 'c', 'v', 'x'].includes(tecla.toLowerCase())) return;
+            // Permitir dígitos
+            if (/^[0-9]$/.test(tecla)) return;
+            // Permitir un solo punto decimal
+            if (tecla === '.' && !event.target.value.includes('.')) return;
+            // Bloquear todo lo demás (letras, símbolos, espacios)
+            event.preventDefault();
+        }
+
+        /**
+         * Filtra el contenido pegado para que solo contenga números y un punto decimal.
+         */
+        function pegarSoloNumeros(event, input) {
+            event.preventDefault();
+            const pegado = (event.clipboardData || window.clipboardData).getData('text');
+            let filtrado = pegado.replace(/[^0-9.]/g, '');
+            const partes = filtrado.split('.');
+            if (partes.length > 2) {
+                filtrado = partes[0] + '.' + partes.slice(1).join('');
+            }
+            // Combinar con el valor actual
+            const inicio = input.selectionStart;
+            const fin = input.selectionEnd;
+            const valorActual = input.value;
+            const nuevoValor = valorActual.substring(0, inicio) + filtrado + valorActual.substring(fin);
+            input.value = nuevoValor;
+            // Llamar a calcular después de pegar
+            calcular();
+        }
+
+        // =================== UTILIDAD: FETCH ===================
+        async function apiFetch(url, options = {}) {
+            options.headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+            options.credentials = 'include'; // enviar cookies de sesión
+            const response = await fetch(API_BASE + url, options);
+            return response;
+        }
+
+        // =================== SISTEMA DE LOGIN ===================
+        async function verificarLogin() {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+            const errorMsg = document.getElementById('loginError');
+
+            try {
+                const res = await apiFetch('/api/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    errorMsg.style.display = 'none';
+                    iniciarAplicacion(data.modo);
+                } else {
+                    errorMsg.style.display = 'block';
+                }
+            } catch (err) {
+                console.error('Error de conexión:', err);
+                errorMsg.textContent = 'Error de conexión con el servidor';
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        async function cerrarSesion() {
+            await apiFetch('/api/logout', { method: 'POST' });
+            document.getElementById('appSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+            document.body.classList.remove('theme-coffee');
+            currentMode = '';
+        }
+
+        // =================== CONFIGURACIÓN DINÁMICA DEL TEMA ===================
+        async function iniciarAplicacion(mode) {
+            currentMode = mode;
+
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('appSection').classList.remove('hidden');
+            document.getElementById('calculatorView').classList.add('hidden');
+            document.getElementById('menuView').classList.remove('hidden');
+
+            if (mode === 'wine') {
+                document.body.classList.remove('theme-coffee');
+                document.getElementById('appTitle').innerHTML = 'Fábrica de Vinos Samaipata - Bolivia';
+                document.getElementById('appSubtitle').innerHTML = 'Viñedo Flor de Liz';
+                document.getElementById('catalogTitle').innerHTML = 'Mi Catálogo de Vinos';
+                document.getElementById('newItemName').placeholder = 'Ej: Vino Tinto Syrah';
+            } else if (mode === 'coffee') {
+                document.body.classList.add('theme-coffee');
+                document.getElementById('appTitle').innerHTML = 'Fábrica de Café Samaipata - Bolivia';
+                document.getElementById('appSubtitle').innerHTML = 'Os-Kar Café';
+                document.getElementById('catalogTitle').innerHTML = 'Mi Catálogo de Cafés';
+                document.getElementById('newItemName').placeholder = 'Ej: Café Orgánico Variedad GEISHA';
+            }
+
+            await cargarProductos();
+        }
+
+        // =================== FUNCIONES DEL MENÚ PRINCIPAL ===================
+        async function cargarProductos() {
+            try {
+                const res = await apiFetch('/api/productos');
+                productosCache = await res.json();
+                renderMenu();
+            } catch (err) {
+                console.error('Error al cargar productos:', err);
+            }
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('itemGrid');
+            grid.innerHTML = '';
+            const emoji = currentMode === 'wine' ? '🍷' : '☕';
+
+            if (productosCache.length === 0) {
+                grid.innerHTML = `<div class="empty-state">No hay productos registrados. Agregar uno nuevo. </div>`;
+                return;
+            }
+
+            productosCache.forEach(item => {
+                grid.innerHTML += `
+                    <div class="item-card">
+                        <h3>${emoji} ${item.nombre}</h3>
+                        <p><strong>Lote N°:</strong> ${item.lote}</p>
+                        <p><strong>Año:</strong> ${item.anio}</p>
+                        <div class="card-actions">
+                            <button class="btn btn-primary" onclick="openCalculator(${item.id})"> Costos</button>
+                            <button class="btn btn-danger" onclick="deleteItem(${item.id})"> Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function addItem() {
+            const nombre = document.getElementById('newItemName').value.trim();
+            const lote = document.getElementById('newItemLote').value.trim();
+            const anio = document.getElementById('newItemYear').value.trim();
+
+            if (!nombre || !lote || !anio) {
+                alert('Por favor, complete todos los campos (Nombre, Lote y Año).');
+                return;
+            }
+
+            try {
+                const res = await apiFetch('/api/productos', {
+                    method: 'POST',
+                    body: JSON.stringify({ nombre, lote, anio })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('newItemName').value = '';
+                    document.getElementById('newItemLote').value = '';
+                    document.getElementById('newItemYear').value = '';
+                    await cargarProductos();
+                } else {
+                    alert(data.error || 'Error al crear producto');
+                }
+            } catch (err) {
+                console.error('Error al agregar producto:', err);
+                alert('Error de conexión con el servidor');
+            }
+        }
+
+        async function deleteItem(id) {
+            if (confirm('¿Seguro que deseas eliminar este producto y sus cálculos?')) {
+                try {
+                    await apiFetch(`/api/productos/${id}`, { method: 'DELETE' });
+                    await cargarProductos();
+                } catch (err) {
+                    console.error('Error al eliminar:', err);
+                }
+            }
+        }
+
+        // =================== NAVEGACIÓN HACIA CALCULADORA ===================
+        async function openCalculator(id) {
+            currentItemId = id;
+
+            try {
+                const res = await apiFetch(`/api/costos/${id}`);
+                const data = await res.json();
+
+                document.getElementById('infoName').textContent = data.producto.nombre;
+                document.getElementById('infoLote').textContent = data.producto.lote;
+                document.getElementById('infoYear').textContent = data.producto.anio;
+
+                // Cargar valores de costos en los inputs
+                const costos = data.costos;
+                const formatVal = (v) => (v !== null && v !== undefined && v !== '') ? parseFloat(v).toFixed(2) : '';
+                document.getElementById('mat6').value = formatVal(costos.mat6);
+                document.getElementById('mo6').value = formatVal(costos.mo6);
+                document.getElementById('gif6').value = formatVal(costos.gif6);
+                document.getElementById('mat1').value = formatVal(costos.mat1);
+                document.getElementById('mo1').value = formatVal(costos.mo1);
+                document.getElementById('gif1').value = formatVal(costos.gif1);
+                document.getElementById('mat2').value = formatVal(costos.mat2);
+                document.getElementById('mo2').value = formatVal(costos.mo2);
+                document.getElementById('gif2').value = formatVal(costos.gif2);
+                document.getElementById('mat3').value = formatVal(costos.mat3);
+                document.getElementById('mo3').value = formatVal(costos.mo3);
+                document.getElementById('gif3').value = formatVal(costos.gif3);
+                document.getElementById('mat4').value = formatVal(costos.mat4);
+                document.getElementById('mo4').value = formatVal(costos.mo4);
+                document.getElementById('gif4').value = formatVal(costos.gif4);
+                document.getElementById('mat5').value = formatVal(costos.mat5);
+                document.getElementById('mo5').value = formatVal(costos.mo5);
+                document.getElementById('gif5').value = formatVal(costos.gif5);
+                document.getElementById('margenUtilidad').value = costos.margen_utilidad !== undefined ? costos.margen_utilidad : 30;
+                document.getElementById('cantidadProducida').value = costos.cantidad_producida !== undefined ? costos.cantidad_producida : 1;
+
+                document.getElementById('menuView').classList.add('hidden');
+                document.getElementById('calculatorView').classList.remove('hidden');
+
+                calcular();
+                window.scrollTo(0, 0);
+
+            } catch (err) {
+                console.error('Error al abrir calculadora:', err);
+                alert('Error al cargar datos del producto');
+            }
+        }
+
+        function showMenu() {
+            document.getElementById('calculatorView').classList.add('hidden');
+            document.getElementById('menuView').classList.remove('hidden');
+            currentItemId = null;
+            window.scrollTo(0, 0);
+        }
+
+        // =================== LÓGICA DE LA CALCULADORA ===================
+        let saveTimeout = null;
+
+        function calcular() {
+            // Costos anteriores (agrícola)
+            const mat6 = parseFloat(document.getElementById('mat6').value.replace(',', '.')) || 0;
+            const mo6 = parseFloat(document.getElementById('mo6').value.replace(',', '.')) || 0;
+            const gif6 = parseFloat(document.getElementById('gif6').value.replace(',', '.')) || 0;
+
+            const mat1 = parseFloat(document.getElementById('mat1').value.replace(',', '.')) || 0;
+            const mat2 = parseFloat(document.getElementById('mat2').value.replace(',', '.')) || 0;
+            const mat3 = parseFloat(document.getElementById('mat3').value.replace(',', '.')) || 0;
+            const mat4 = parseFloat(document.getElementById('mat4').value.replace(',', '.')) || 0;
+            const mat5 = parseFloat(document.getElementById('mat5').value.replace(',', '.')) || 0;
+
+            const mo1 = parseFloat(document.getElementById('mo1').value.replace(',', '.')) || 0;
+            const mo2 = parseFloat(document.getElementById('mo2').value.replace(',', '.')) || 0;
+            const mo3 = parseFloat(document.getElementById('mo3').value.replace(',', '.')) || 0;
+            const mo4 = parseFloat(document.getElementById('mo4').value.replace(',', '.')) || 0;
+            const mo5 = parseFloat(document.getElementById('mo5').value.replace(',', '.')) || 0;
+
+            const gif1 = parseFloat(document.getElementById('gif1').value.replace(',', '.')) || 0;
+            const gif2 = parseFloat(document.getElementById('gif2').value.replace(',', '.')) || 0;
+            const gif3 = parseFloat(document.getElementById('gif3').value.replace(',', '.')) || 0;
+            const gif4 = parseFloat(document.getElementById('gif4').value.replace(',', '.')) || 0;
+            const gif5 = parseFloat(document.getElementById('gif5').value.replace(',', '.')) || 0;
+
+            const ctp6 = mat6 + mo6 + gif6;
+            const ctp1 = mat1 + mo1 + gif1;
+            const ctp2 = mat2 + mo2 + gif2;
+            const ctp3 = mat3 + mo3 + gif3;
+            const ctp4 = mat4 + mo4 + gif4;
+            const ctp5 = mat5 + mo5 + gif5;
+
+            document.getElementById('ctp6').textContent = ctp6.toFixed(2);
+            document.getElementById('ctp1').textContent = ctp1.toFixed(2);
+            document.getElementById('ctp2').textContent = ctp2.toFixed(2);
+            document.getElementById('ctp3').textContent = ctp3.toFixed(2);
+            document.getElementById('ctp4').textContent = ctp4.toFixed(2);
+            document.getElementById('ctp5').textContent = ctp5.toFixed(2);
+
+            const totalMat = mat6 + mat1 + mat2 + mat3 + mat4 + mat5;
+            const totalMO = mo6 + mo1 + mo2 + mo3 + mo4 + mo5;
+            const totalGIF = gif6 + gif1 + gif2 + gif3 + gif4 + gif5;
+            const subtotalCTP = ctp6 + ctp1 + ctp2 + ctp3 + ctp4 + ctp5;
+
+            document.getElementById('totalMat').textContent = totalMat.toFixed(2);
+            document.getElementById('totalMO').textContent = totalMO.toFixed(2);
+            document.getElementById('totalGIF').textContent = totalGIF.toFixed(2);
+            document.getElementById('subtotalCTP').textContent = subtotalCTP.toFixed(2);
+
+            document.getElementById('costoTotalProduccion').textContent = subtotalCTP.toFixed(2);
+
+            // Obtenemos los valores de Margen Utilidad y Cantidad Producida
+            const margenUtilidad = parseFloat(document.getElementById('margenUtilidad').value) || 0;
+            const cantidadProducida = parseFloat(document.getElementById('cantidadProducida').value) || 1;
+
+            // Nueva fórmula: Precio de Venta Sin Factura = Costo Total de Producción / (1 - %Margen de Utilidad)
+            // Evitar división por cero si el margen es 100% o mayor
+            let precioVentaSinFactura = 0;
+            if (margenUtilidad < 100) {
+                precioVentaSinFactura = subtotalCTP / (1 - (margenUtilidad / 100));
+            } else {
+                precioVentaSinFactura = 0;
+            }
+            // Aseguramos de que el resultado tenga un punto para decimales usando toFixed(2)
+            document.getElementById('precioVentaSinFactura').textContent = precioVentaSinFactura.toFixed(2);
+
+            // Precio de Venta Total con Factura = Precio de Venta Sin Factura + IVA(14.94%)
+            const precioVentaTotalFacturado = precioVentaSinFactura * 1.1494;
+            document.getElementById('precioVentaTotalFacturado').textContent = precioVentaTotalFacturado.toFixed(2);
+
+            // Precio Unitario Facturado = Precio de Venta Total con Factura ÷ Cantidad Producida
+            const precioUnitarioFacturado = cantidadProducida > 0 ? (precioVentaTotalFacturado / cantidadProducida) : 0;
+            document.getElementById('precioUnitarioFacturado').textContent = precioUnitarioFacturado.toFixed(2);
+
+            // Precio Unitario Sin Factura = Precio de Venta Sin Factura ÷ Cantidad Producida
+            const precioUnitarioSinFactura = cantidadProducida > 0 ? (precioVentaSinFactura / cantidadProducida) : 0;
+            document.getElementById('precioUnitarioSinFactura').textContent = precioUnitarioSinFactura.toFixed(2);
+
+            // Auto-guardar en el backend con debounce (espera 500ms)
+            if (currentItemId) {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => guardarCostosEnBackend(), 500);
+            }
+        }
+
+        async function guardarCostosEnBackend() {
+            if (!currentItemId) return;
+
+            const costosData = {
+                mat6: parseFloat(document.getElementById('mat6').value.replace(',', '.')) || 0,
+                mo6: parseFloat(document.getElementById('mo6').value.replace(',', '.')) || 0,
+                gif6: parseFloat(document.getElementById('gif6').value.replace(',', '.')) || 0,
+                mat1: parseFloat(document.getElementById('mat1').value.replace(',', '.')) || 0,
+                mo1: parseFloat(document.getElementById('mo1').value.replace(',', '.')) || 0,
+                gif1: parseFloat(document.getElementById('gif1').value.replace(',', '.')) || 0,
+                mat2: parseFloat(document.getElementById('mat2').value.replace(',', '.')) || 0,
+                mo2: parseFloat(document.getElementById('mo2').value.replace(',', '.')) || 0,
+                gif2: parseFloat(document.getElementById('gif2').value.replace(',', '.')) || 0,
+                mat3: parseFloat(document.getElementById('mat3').value.replace(',', '.')) || 0,
+                mo3: parseFloat(document.getElementById('mo3').value.replace(',', '.')) || 0,
+                gif3: parseFloat(document.getElementById('gif3').value.replace(',', '.')) || 0,
+                mat4: parseFloat(document.getElementById('mat4').value.replace(',', '.')) || 0,
+                mo4: parseFloat(document.getElementById('mo4').value.replace(',', '.')) || 0,
+                gif4: parseFloat(document.getElementById('gif4').value.replace(',', '.')) || 0,
+                mat5: parseFloat(document.getElementById('mat5').value.replace(',', '.')) || 0,
+                mo5: parseFloat(document.getElementById('mo5').value.replace(',', '.')) || 0,
+                gif5: parseFloat(document.getElementById('gif5').value.replace(',', '.')) || 0,
+                margen_utilidad: parseFloat(document.getElementById('margenUtilidad').value.replace(',', '.')) || 30,
+                cantidad_producida: parseFloat(document.getElementById('cantidadProducida').value.replace(',', '.')) || 1
+            };
+
+            try {
+                await apiFetch(`/api/costos/${currentItemId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(costosData)
+                });
+            } catch (err) {
+                console.error('Error al guardar costos:', err);
+            }
+        }
+
+        // =================== MEJORAS DE FORMATO Y VALIDACIÓN DE INPUTS ===================
+        function inicializarValidacionesYFormato() {
+            // 1. Formatear a dos decimales al perder el foco (blur)
+            const decimalInputs = document.querySelectorAll('.calculator-table tbody input[inputmode="decimal"]');
+            decimalInputs.forEach(input => {
+                input.addEventListener('blur', function () {
+                    let valStr = this.value.trim();
+                    if (valStr !== '') {
+                        let value = parseFloat(valStr.replace(',', '.')) || 0;
+                        this.value = value.toFixed(2);
+                        calcular(); // Recalcular con el nuevo formato
+                    }
+                });
+            });
+
+            // 2. Restringir a valores únicamente positivos en Margen de Utilidad y Cantidad Producida
+            const positiveInputs = [document.getElementById('margenUtilidad'), document.getElementById('cantidadProducida')];
+
+            // Función para bloquear caracteres como '-', 'e', 'E'
+            const preventNegativeKeys = (event) => {
+                if (event.key === '-' || event.key === 'e' || event.key === 'E') {
+                    event.preventDefault();
+                }
+            };
+
+            // Función para limpiar caracteres no válidos al pegar o arrastrar
+            const sanitizePositiveInput = function () {
+                let cleaned = this.value.replace(/-/g, '').replace(/e/i, '');
+                if (cleaned !== this.value) {
+                    this.value = cleaned;
+                }
+                let floatVal = parseFloat(this.value);
+                if (!isNaN(floatVal) && floatVal < 0) {
+                    this.value = Math.abs(floatVal);
+                }
+                calcular();
+            };
+
+            positiveInputs.forEach(input => {
+                if (input) {
+                    input.setAttribute('min', '0');
+                    input.addEventListener('keydown', preventNegativeKeys);
+                    input.addEventListener('input', sanitizePositiveInput);
+                    input.addEventListener('change', sanitizePositiveInput);
+                }
+            });
+        }
+
+        // =================== VERIFICAR SESIÓN AL CARGAR ===================
+        window.addEventListener('load', async () => {
+            inicializarValidacionesYFormato();
+            try {
+                const res = await apiFetch('/api/session');
+                const data = await res.json();
+                if (data.logged_in) {
+                    iniciarAplicacion(data.modo);
+                }
+            } catch (err) {
+                // Servidor no disponible, mostrar login normal
+            }
+        });
+    </script>
+</body>
+
+</html>
